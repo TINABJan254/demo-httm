@@ -33,9 +33,16 @@ public class VidSampleControl extends HttpServlet {
 
         String path = request.getPathInfo();
         if (path == null || path.equals("/")) {
-            VidSampleDAO vidSampleDAO = new VidSampleDAO();
             String key = (request.getParameter("keyword") != null) ?  request.getParameter("keyword") : "";
-            ArrayList<VideoSample> videoSamples = this.searchSample(key);
+            int page = (request.getParameter("page") != null) ? Integer.parseInt(request.getParameter("page")) : 1;
+            ArrayList<VideoSample> videoSamples = this.searchSample(key, page, 10);
+
+            request.setAttribute("totalPages", (int) Math.ceil((double) videoSamples.size() / 10));
+            request.setAttribute("currentPage", page);
+
+            System.out.println(videoSamples.size());
+            System.out.println(request.getAttribute("currentPage") + " " + request.getAttribute("totalPages"));
+
             request.setAttribute("videoSamples", videoSamples);
             request.getRequestDispatcher("/manageVideoSampleView.jsp").forward(request, response);
         } else {
@@ -83,9 +90,9 @@ public class VidSampleControl extends HttpServlet {
         }
     }
 
-    public ArrayList<VideoSample> searchSample(String keyword) {
+    public ArrayList<VideoSample> searchSample(String keyword,  int page,  int limit) {
         VidSampleDAO vidSampleDAO = new VidSampleDAO();
-        return vidSampleDAO.searchSample(keyword);
+        return vidSampleDAO.searchSample(keyword, page, limit);
     }
 
     private void handleAddSample(HttpServletRequest request, HttpSession session) throws ServletException, IOException {

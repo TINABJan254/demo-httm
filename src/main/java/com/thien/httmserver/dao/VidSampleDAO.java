@@ -15,7 +15,7 @@ public class VidSampleDAO extends DAO{
         super();
     }
 
-    public ArrayList<VideoSample> searchSample(String name){
+    public ArrayList<VideoSample> searchSample(String name, int page, int limit){
         ArrayList<VideoSample> res = new ArrayList<>();
 
 //        String sql = "SELECT * FROM tblVideoSample WHERE name LIKE ?";
@@ -25,9 +25,13 @@ public class VidSampleDAO extends DAO{
             FROM tblVideoSample s
             JOIN tblVideoLabel lb ON s.tblVideoLabelid = lb.id
             WHERE s.name LIKE ?
+            LIMIT ? OFFSET ?
         """;
+        int offset = (page - 1) * limit;
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, "%" + name + "%");
+            ps.setInt(2, limit);
+            ps.setInt(3, offset);
 
             var rs = ps.executeQuery();
 

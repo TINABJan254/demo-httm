@@ -179,7 +179,43 @@
                 </c:if>
 --%>
 
-<%--
+                <c:if test="${totalPages > 0}">
+                    <div class="inner-pagination">
+
+                        <!-- Nút Previous -->
+                        <c:url var="prevUrl" value="/manage/video-sample">
+                            <c:param name="page" value="${currentPage - 1}" />
+                            <c:if test="${not empty param.keyword}">
+                                <c:param name="keyword" value="${param.keyword}" />
+                            </c:if>
+                        </c:url>
+                        <a class="page-link ${currentPage == 1 ? 'disabled' : ''}" href="${prevUrl}">&laquo;</a>
+
+                        <!-- Các trang -->
+                        <c:forEach begin="1" end="${totalPages}" var="i">
+                            <c:url var="pageUrl" value="/manage/video-sample">
+                                <c:param name="page" value="${i}" />
+                                <c:if test="${not empty param.keyword}">
+                                    <c:param name="keyword" value="${param.keyword}" />
+                                </c:if>
+                            </c:url>
+                            <a class="page-link ${i == currentPage ? 'active' : ''}" href="${pageUrl}">${i}</a>
+                        </c:forEach>
+
+                        <!-- Nút Next -->
+                        <c:url var="nextUrl" value="/manage/video-sample">
+                            <c:param name="page" value="${currentPage + 1}" />
+                            <c:if test="${not empty param.keyword}">
+                                <c:param name="keyword" value="${param.keyword}" />
+                            </c:if>
+                        </c:url>
+                        <a class="page-link ${currentPage == totalPages ? 'disabled' : ''}" href="${nextUrl}">&raquo;</a>
+
+                    </div>
+                </c:if>
+
+
+            <%--
                 <div class="inner-pagination">
                     <!-- Nút Previous -->
                     <a class="page-link" href="/manage/video-sample?limit=10&page=1">&laquo;</a>
@@ -191,17 +227,6 @@
 
                     <!-- Nút Next -->
                     <a class="page-link" href="/manage/video-sample?limit=10&page=3">&raquo;</a>
-
-                    <div class="option__page__limit">
-                        <p>Size:</p>
-                        <select name="limit" id="limit_select">
-                            <option value="5">5</option>
-                            <option value="10" selected>10</option>
-                            <option value="15">15</option>
-                            <option value="20">20</option>
-                        </select>
-                        <input type="hidden" name="page" value="2" />
-                    </div>
                 </div>
 --%>
 
@@ -213,8 +238,6 @@
 </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
-<script src="/admin/js/jquery-3.7.1.min.js" ></script>
-<script src="/admin/js/main.js"></script>
 </body>
 
 </html>
