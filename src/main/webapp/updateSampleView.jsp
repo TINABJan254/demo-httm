@@ -75,6 +75,8 @@
                                         <input class="form-control" type="file" id="videoFile" accept="video/*" name="videoFile">
                                     </div>
 
+                                    <input type="hidden" name="path" value="${sample.path}"/>
+
                                     <div class="form-btn col-12 mb-5">
                                         <button type="submit" class="btn btn-warning">Update</button>
                                     </div>

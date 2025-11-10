@@ -178,6 +178,8 @@
                     </div>
                 </c:if>
 --%>
+
+<%--
                 <div class="inner-pagination">
                     <!-- Nút Previous -->
                     <a class="page-link" href="/manage/video-sample?limit=10&page=1">&laquo;</a>
@@ -201,6 +203,7 @@
                         <input type="hidden" name="page" value="2" />
                     </div>
                 </div>
+--%>
 
             </div>
     </div>

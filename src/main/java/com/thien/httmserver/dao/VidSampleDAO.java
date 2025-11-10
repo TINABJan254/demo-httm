@@ -149,4 +149,27 @@ public class VidSampleDAO extends DAO{
         return null;
     }
 
+    public boolean update(VideoSample videoSample){
+        String sql = """
+            UPDATE tblVideoSample 
+            SET name = ?, path = ?, description = ?, tblVideoLabelid = ?
+            WHERE id = ?;
+        """;
+
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, videoSample.getName());
+            ps.setString(2, videoSample.getPath());
+            ps.setString(3, videoSample.getDescription());
+            ps.setInt(4, videoSample.getLabel().getId());
+            ps.setInt(5, videoSample.getId());
+
+            int rowsUpdated = ps.executeUpdate();
+            return rowsUpdated > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
 }

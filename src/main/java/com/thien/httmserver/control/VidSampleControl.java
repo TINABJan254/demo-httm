@@ -35,7 +35,7 @@ public class VidSampleControl extends HttpServlet {
         if (path == null || path.equals("/")) {
             VidSampleDAO vidSampleDAO = new VidSampleDAO();
             String key = (request.getParameter("keyword") != null) ?  request.getParameter("keyword") : "";
-            ArrayList<VideoSample> videoSamples = vidSampleDAO.searchSample(key);
+            ArrayList<VideoSample> videoSamples = this.searchSample(key);
             request.setAttribute("videoSamples", videoSamples);
             request.getRequestDispatcher("/manageVideoSampleView.jsp").forward(request, response);
         } else {
@@ -51,6 +51,7 @@ public class VidSampleControl extends HttpServlet {
                     VideoSample videoSample = vidSampleDAO.getById(Integer.parseInt(request.getParameter("id")));
                     request.setAttribute("sample", videoSample);
                     request.getRequestDispatcher("/updateSampleView.jsp").forward(request, response);
+                    break;
             }
         }
 
@@ -74,10 +75,17 @@ public class VidSampleControl extends HttpServlet {
             case "/delete":
                 handleDelSample(Integer.parseInt(request.getParameter("sampleId")));
                 response.sendRedirect(request.getContextPath() + "/manage/video-sample");
+                break;
             case "/update":
-                handleUpdateSample(request, response);
+                handleUpdateSample(request, session);
                 response.sendRedirect(request.getContextPath() + "/manage/video-sample");
+                break;
         }
+    }
+
+    public ArrayList<VideoSample> searchSample(String keyword) {
+        VidSampleDAO vidSampleDAO = new VidSampleDAO();
+        return vidSampleDAO.searchSample(keyword);
     }
 
     private void handleAddSample(HttpServletRequest request, HttpSession session) throws ServletException, IOException {
@@ -138,37 +146,60 @@ public class VidSampleControl extends HttpServlet {
         request.getRequestDispatcher("/sampleDetail.jsp").forward(request, response);
     }
 
-    private void handleUpdateSample(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+    private void handleUpdateSample(HttpServletRequest request, HttpSession session) throws ServletException, IOException {
+        //add new video
         Part filePart = request.getPart("videoFile");
         String videoName = request.getParameter("name");
         String originalFileName = filePart.getSubmittedFileName();
+        String savedFileName = new File(request.getParameter("path")).getName();
 
-        String fileExtension = "";
-        int dotIndex = originalFileName.lastIndexOf('.');
-        if (dotIndex >= 0) {
-            fileExtension = originalFileName.substring(dotIndex);
+        if (originalFileName != null && !originalFileName.equals("")) {
+            String fileExtension = "";
+            int dotIndex = originalFileName.lastIndexOf('.');
+            if (dotIndex >= 0) {
+                fileExtension = originalFileName.substring(dotIndex);
+            }
+
+            String uploadPath = "D:\\Thien\\btl-httm\\httmserver\\src\\main\\webapp\\resources\\videos";
+
+            File uploadDir = new File(uploadPath);
+            if (!uploadDir.exists()) {
+                uploadDir.mkdirs();
+            }
+
+            savedFileName = System.currentTimeMillis() + "_" + videoName + fileExtension;
+            String fullPath = uploadPath + File.separator + savedFileName;
+
+            filePart.write(fullPath);
+
+            //delete old video
+            String basePath = "D:\\Thien\\btl-httm\\httmserver\\src\\main\\webapp\\";
+            File fileToDelete = new File(basePath + request.getParameter("path"));
+
+            if (fileToDelete.exists()) {
+                boolean deleted = fileToDelete.delete();
+                System.out.println("del success" + deleted);
+            } else {
+                System.out.println("file not exist");
+            }
         }
 
-        String uploadPath = "D:\\Thien\\btl-httm\\httmserver\\src\\main\\webapp\\resources\\videos";
 
-        File uploadDir = new File(uploadPath);
-        if (!uploadDir.exists()) {
-            uploadDir.mkdirs();
-        }
-
-        String savedFileName = System.currentTimeMillis() + "_" + videoName + fileExtension;
-        String fullPath = uploadPath + File.separator + savedFileName;
-
-        filePart.write(fullPath);
-
-        VidSampleDAO splDAO = new VidSampleDAO();
-
+        //get vid label
         VidLabelDAO vidLabelDAO = new VidLabelDAO();
         VideoLabel vidLabel = vidLabelDAO.findByName(request.getParameter("label"));
         if (vidLabel == null) {
             vidLabel = new VideoLabel(request.getParameter("label"), "auto gen");
             vidLabel.setId(vidLabelDAO.save(vidLabel));
         }
+
+        Admin ad = (Admin) session.getAttribute("admin");
+
+        VideoSample v = new VideoSample(Integer.parseInt(request.getParameter("id")), videoName, new java.sql.Date(System.currentTimeMillis()),
+                vidLabel, "/resources/videos/" + savedFileName, request.getParameter("description"), ad);
+
+        VidSampleDAO splDAO = new VidSampleDAO();
+        splDAO.update(v);
     }
 
 }
