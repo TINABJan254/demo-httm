@@ -99,7 +99,7 @@ public class VidSampleControl extends HttpServlet {
             fileExtension = originalFileName.substring(dotIndex);
         }
 
-        String uploadPath = "D:\\Thien\\btl-httm\\httmserver\\src\\main\\webapp\\resources\\videos";
+        String uploadPath = "D:\\Thien\\btl-httm\\httmserver\\uploads\\videos";
 
         File uploadDir = new File(uploadPath);
         if (!uploadDir.exists()) {
@@ -115,16 +115,16 @@ public class VidSampleControl extends HttpServlet {
 
         //handle save video sample
         VidLabelDAO vidLabelDAO = new VidLabelDAO();
-        VideoLabel vidLabel = vidLabelDAO.findByName(request.getParameter("label"));
+        VideoLabel vidLabel = vidLabelDAO.findByName(request.getParameter("label").toLowerCase());
         if (vidLabel == null) {
-            vidLabel = new VideoLabel(request.getParameter("label"), "auto gen");
+            vidLabel = new VideoLabel(request.getParameter("label").toLowerCase(), "auto gen");
             vidLabel.setId(vidLabelDAO.save(vidLabel));
         }
 
         Admin ad = (Admin) session.getAttribute("admin");
 
         VideoSample v = new VideoSample(videoName, new java.sql.Date(System.currentTimeMillis()),
-                vidLabel, "/resources/videos/" + savedFileName, request.getParameter("description"), ad);
+                vidLabel, "/uploads/videos/" + savedFileName, request.getParameter("description"), ad);
 
         VidSampleDAO splDAO = new VidSampleDAO();
         splDAO.save(v);
@@ -160,7 +160,7 @@ public class VidSampleControl extends HttpServlet {
                 fileExtension = originalFileName.substring(dotIndex);
             }
 
-            String uploadPath = "D:\\Thien\\btl-httm\\httmserver\\src\\main\\webapp\\resources\\videos";
+            String uploadPath = "D:\\Thien\\btl-httm\\httmserver\\uploads\\videos";
 
             File uploadDir = new File(uploadPath);
             if (!uploadDir.exists()) {
@@ -173,8 +173,8 @@ public class VidSampleControl extends HttpServlet {
             filePart.write(fullPath);
 
             //delete old video
-            String basePath = "D:\\Thien\\btl-httm\\httmserver\\src\\main\\webapp\\";
-            File fileToDelete = new File(basePath + request.getParameter("path"));
+            String root = "D:\\Thien\\btl-httm\\httmserver\\";
+            File fileToDelete = new File(root + request.getParameter("path"));
 
             if (fileToDelete.exists()) {
                 boolean deleted = fileToDelete.delete();
@@ -196,7 +196,7 @@ public class VidSampleControl extends HttpServlet {
         Admin ad = (Admin) session.getAttribute("admin");
 
         VideoSample v = new VideoSample(Integer.parseInt(request.getParameter("id")), videoName, new java.sql.Date(System.currentTimeMillis()),
-                vidLabel, "/resources/videos/" + savedFileName, request.getParameter("description"), ad);
+                vidLabel, "/uploads/videos/" + savedFileName, request.getParameter("description"), ad);
 
         VidSampleDAO splDAO = new VidSampleDAO();
         splDAO.update(v);

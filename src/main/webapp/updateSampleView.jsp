@@ -85,7 +85,7 @@
                                 <div class="mt-3">
                                     <p>Current video:</p>
                                     <video width="320" height="180" controls>
-                                        <source src="${pageContext.request.contextPath}${sample.path}" type="video/mp4">
+                                        <source src="<c:url value='/videos?id=${sample.id}' />" type="video/mp4">
                                     </video>
                                 </div>
 

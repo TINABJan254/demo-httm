@@ -30,7 +30,6 @@ public class DAO {
 
             Class.forName(driver);
             con = DriverManager.getConnection(url, username, password);
-            System.out.println("Connect to db success");
 
         } catch (Exception e) {
             e.printStackTrace();

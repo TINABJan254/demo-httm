@@ -93,8 +93,8 @@ public class VidSampleDAO extends DAO{
             e.printStackTrace();
         }
 
-        String basePath = "D:\\Thien\\btl-httm\\httmserver\\src\\main\\webapp\\";
-        File fileToDelete = new File(basePath + path);
+        String root = "D:\\Thien\\btl-httm\\httmserver\\";
+        File fileToDelete = new File(root + path);
 
         if (fileToDelete.exists()) {
             boolean deleted = fileToDelete.delete();

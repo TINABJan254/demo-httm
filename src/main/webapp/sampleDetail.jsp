@@ -40,7 +40,7 @@
 <%--                            <img src="/images/product/${product.image}" alt="">--%>
 <%--                        </div>--%>
                         <video width="640" height="360" controls>
-                            <source src="${pageContext.request.contextPath}${sample.path}" type="video/mp4">
+                            <source src="<c:url value='/videos?id=${sample.id}' />" type="video/mp4">
                             Trình duyệt của bạn không hỗ trợ thẻ video.
                         </video>
 
